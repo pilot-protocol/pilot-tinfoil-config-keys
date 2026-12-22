@@ -1,8 +1,9 @@
 # Pilot key service: release record
 
 Pilot's two enclaves (the connector and the agent, on Tinfoil) keep nothing: each owner's data is stored encrypted
-under a data key of their own. This key service holds the master key that opens those data keys, and gives one owner's
-data key to one attested enclave at a time. It runs on Google Cloud
+under a data key of their own. This key service keeps a key per owner under one master key, opens that owner's data key with
+it, and gives it to one attested enclave at a time. With it goes the account the owner's own device signed for, so an enclave
+accepts no one else's instructions. Destroying an owner's key makes every copy of their data unreadable, wherever it is. It runs on Google Cloud
 [Confidential Space](https://cloud.google.com/confidential-computing/confidential-space/docs/confidential-space-overview):
 a confidential VM (AMD SEV) that runs one container, with no shell and no remote access.
 
