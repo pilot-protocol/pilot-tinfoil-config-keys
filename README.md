@@ -23,7 +23,13 @@ measurement is recorded. The owners' apps refuse an enclave whose measurement is
 A line can also tell the key service to make a new master key (`rotate-kek`) or to delete an old one that nothing is
 wrapped under any more (`retire-kek`): the image takes no other instruction from anyone.
 
-A line with `only_owners_with_prefix` is a test release: it gets keys for invented owners of that name only.
+A line with `confirm` changes nothing: it says that the file up to here was still what counts on that day. Whoever sees the file
+for the first time takes it only when its last line is at most 60 days old, so nobody can be started on an old copy that still
+allows a release revoked since.
+
+A line with `only_owners_with_prefix` is a test release: it gets keys for invented owners of that name only, and the owners' apps
+refuse it. With `assign_key`, the key service takes that release's assignments from that key only, in place of the service's:
+someone reviewing the deployed system can bring a key of their own, which counts for nothing else.
 
 ```sh
 python3 verify.py
@@ -39,7 +45,13 @@ python3 verify.py
   `key-service.json`, the measurement against the release file, and a call back over the enclave's attested connection.
   It limits how many different owners' keys one container can ask for, blocks a container that asks for many at once,
   and records every release in an append-only encrypted trail before it gives the key. It checks that trail itself and
-  says `audit: ok` or `audit: alert` at `/healthz`.
+  says `audit: ok` or `audit: alert` at `/healthz`, with the newest alert's kind and time.
+- **Nothing it decided can be taken back.** Owners who were forgotten, the newest version of each owner's device list, its alerts
+  and the last line of the release file are in one encrypted ledger, numbered. The number is counted with the versions of a Cloud
+  KMS key, which only go up, for the project's owners too. If an older ledger is put back, or it is deleted, the service says
+  `alert: ledger …` and gives nobody a key.
+- **This repository checks the key service from outside** every hour (`running.py`): it still runs the latest release, and the
+  numbers it gives (`ledger:`, `releases:`) never went down.
 - **The enclaves check the key service** before every request: Google's signature over the attestation token, the image
   digest here (it is part of each enclave's own measured configuration), a recent platform image, and that the token
   names the TLS key they are talking to.
@@ -58,5 +70,6 @@ The running service serves its attestation token at `/v1/attestation` (a JWT who
 Confidential Space root). Its TLS certificate is self-signed on purpose: the attestation, not a certificate authority,
 says whose key it is.
 
-The build is reproducible: the same source and `source_date_epoch` give the same image digest. The code is free
-software under the GNU Affero General Public License v3.0; its source is offered to every user of the service.
+What this proves and what it does not: exactly one image runs, two approvers signed it, and nobody can swap it unnoticed. What is
+inside that image is the approvers' word, because its source is not published yet. The build is reproducible (the same source and
+`source_date_epoch` give the same image digest), so publishing the source will let anyone check it.

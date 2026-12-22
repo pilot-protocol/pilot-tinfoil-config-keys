@@ -44,11 +44,19 @@ for n, line in enumerate(data.splitlines(), 1):
     if len(signed) < need:
         sys.exit(f"line {n}: {len(signed)} of {need} approvals")
     prev = hashlib.sha256(raw).hexdigest()
+    if entry["action"] == "confirm":
+        print(f"line {n}: confirmed on {entry['time'][:10]}")
+        continue
+    if entry["action"] not in ("allow", "revoke", "rotate-kek", "retire-kek"):
+        sys.exit(f"line {n}: an instruction this program does not know")
+    if entry.get("assign_key") and not (entry["action"] == "allow" and entry.get("only_owners_with_prefix")):
+        sys.exit(f"line {n}: an assignment key outside a test release")
     state[(entry["role"], entry["measurement"])] = entry
     if entry["action"] in ("rotate-kek", "retire-kek"):
         print(f"line {n}: {entry['action']} generation {entry['kek_generation']}")
 for (role, m), e in state.items():
     if e["action"] == "allow":
         only = e.get("only_owners_with_prefix")
-        print(f"{role:12} {e['release']:12} {m}" + (f"  (only for {only}*)" if only else ""))
+        print(f"{role:12} {e['release']:12} {m}" + (f"  (only for {only}*)" if only else "")
+              + (f"  assignments by {e['assign_key']}" if e.get("assign_key") else ""))
 print(f"ok: {len(data.splitlines())} lines, each with at least {need} approvals; head {prev}")

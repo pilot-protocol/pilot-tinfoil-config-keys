@@ -20,8 +20,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8  # v6.0.1
+      # What the key service said last time, so that it cannot go back unnoticed: a new entry each run, the newest one read.
+      - name: What it said before
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: remembered
+          key: remembered-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: remembered-
       - name: Compare
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           WAIT: ${{ inputs.wait || '20' }}
-        run: python3 running.py --wait "$WAIT"
+        run: mkdir -p remembered && python3 running.py --wait "$WAIT" --remember remembered/key-service.json
