@@ -19,6 +19,9 @@ line before it, and the key service refuses a file that does not continue the la
 release's index in Sigstore's public log (`https://search.sigstore.dev/?logIndex=…`), where the build that produced the
 measurement is recorded. The owners' apps refuse an enclave whose measurement is not in this file.
 
+A line can also tell the key service to make a new master key (`rotate-kek`) or to delete an old one that nothing is
+wrapped under any more (`retire-kek`): the image takes no other instruction from anyone.
+
 A line with `only_owners_with_prefix` is a test release: it gets keys for invented owners of that name only.
 
 ```sh
@@ -34,7 +37,8 @@ python3 verify.py
 - **The key service checks the enclaves:** the AMD SEV-SNP report, debugging off, firmware no older than the minimum in
   `key-service.json`, the measurement against the release file, and a call back over the enclave's attested connection.
   It limits how many different owners' keys one container can ask for, blocks a container that asks for many at once,
-  and records every release in an append-only encrypted trail before it gives the key.
+  and records every release in an append-only encrypted trail before it gives the key. It checks that trail itself and
+  says `audit: ok` or `audit: alert` at `/healthz`.
 - **The enclaves check the key service** before every request: Google's signature over the attestation token, the image
   digest here (it is part of each enclave's own measured configuration), a recent platform image, and that the token
   names the TLS key they are talking to.

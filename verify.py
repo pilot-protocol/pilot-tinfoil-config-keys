@@ -45,6 +45,8 @@ for n, line in enumerate(data.splitlines(), 1):
         sys.exit(f"line {n}: {len(signed)} of {need} approvals")
     prev = hashlib.sha256(raw).hexdigest()
     state[(entry["role"], entry["measurement"])] = entry
+    if entry["action"] in ("rotate-kek", "retire-kek"):
+        print(f"line {n}: {entry['action']} generation {entry['kek_generation']}")
 for (role, m), e in state.items():
     if e["action"] == "allow":
         only = e.get("only_owners_with_prefix")
