@@ -1,0 +1,43 @@
+{
+  "name": "pilot-key-service",
+  "release": "v0.1.3",
+  "platform": "Google Cloud Confidential Space, AMD SEV",
+  "address": "https://202.58.148.146.bc.googleusercontent.com",
+  "attestation_path": "/v1/attestation",
+  "attestation_audience": "https://pilot-sealed.key-service",
+  "image": "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-key-service:v0.1.3@sha256:bf11838b797915023324b412afe04dc94bd283bf356f6e2dd1822cc8d842f666",
+  "image_digest": "sha256:bf11838b797915023324b412afe04dc94bd283bf356f6e2dd1822cc8d842f666",
+  "source_date_epoch": 1797922693,
+  "release_file": {
+    "path": "releases.jsonl",
+    "approvers": "approvers.json",
+    "approvals_needed": 2
+  },
+  "minimum_enclave_firmware": {
+    "processor": "AMD EPYC 9004",
+    "bootloader": 10,
+    "tee": 0,
+    "snp": 23,
+    "microcode": 84,
+    "why": "AMD-SB-3019 (CVE-2024-56161)"
+  },
+  "limits": {
+    "per": "enclave container",
+    "different_owners_per_minute": 60,
+    "different_owners_per_hour": 400,
+    "blocked_minutes_after": 30,
+    "blocked_at_owners_in_a_minute": 120
+  },
+  "key_release": {
+    "root": "Cloud KMS, HSM protection level",
+    "through": "Workload Identity Federation: no credential exists",
+    "conditions": [
+      "swname is CONFIDENTIAL_SPACE",
+      "support_attributes contains STABLE",
+      "dbgstat is disabled-since-boot",
+      "hwmodel is GCP_AMD_SEV",
+      "the container image digest is image_digest",
+      "the image takes no settings at launch"
+    ]
+  }
+}

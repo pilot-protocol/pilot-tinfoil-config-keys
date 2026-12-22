@@ -1,0 +1,24 @@
+name: Verify the release file
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8  # v6.0.1
+        with:
+          fetch-depth: 0
+      - name: Every line approved, nothing removed or rewritten
+        run: |
+          python3 -c 'import cryptography' 2>/dev/null || sudo apt-get install -y python3-cryptography
+          for c in $(git log --format=%H -- releases.jsonl); do
+            git show "$c:releases.jsonl" > /tmp/earlier.jsonl
+            python3 verify.py --continues /tmp/earlier.jsonl
+          done

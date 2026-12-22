@@ -1,0 +1,46 @@
+name: Release
+
+run-name: Release ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release (e.g. v0.1.0)'
+        required: true
+        type: string
+
+concurrency:
+  group: key-service-release-${{ inputs.version }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push the tag, create the GitHub release
+      id-token: write       # keyless attestation signing
+      attestations: write   # publish the attestation
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8  # v6.0.1
+      - name: Check the record and the release file
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -o pipefail
+          jq -e --arg v "$VERSION" '.release == $v and (.image_digest | test("^sha256:[0-9a-f]{64}$"))
+            and (. as $r | $r.image | endswith("@" + $r.image_digest))' key-service.json
+          python3 -c 'import cryptography' 2>/dev/null || sudo apt-get install -y python3-cryptography
+          python3 verify.py | tee /tmp/state
+          grep -qF "$(jq -r .image_digest key-service.json)" /tmp/state
+      - name: Attest both
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: |
+            key-service.json
+            releases.jsonl
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: gh release create "$VERSION" key-service.json releases.jsonl --target "$GITHUB_SHA" --title "$VERSION" --notes "The key service image, and every enclave release approved so far."
