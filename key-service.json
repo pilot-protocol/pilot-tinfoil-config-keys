@@ -1,13 +1,13 @@
 {
   "name": "pilot-key-service",
-  "release": "v0.1.10",
+  "release": "v0.1.11",
   "platform": "Google Cloud Confidential Space, AMD SEV",
   "address": "https://202.58.148.146.bc.googleusercontent.com",
   "attestation_path": "/v1/attestation",
   "attestation_audience": "https://pilot-sealed.key-service",
-  "image": "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-key-service:v0.1.10@sha256:ae2b40ca724aa26ab08531edb85a7058df433146f367d6091b8921c6eef59a98",
-  "image_digest": "sha256:ae2b40ca724aa26ab08531edb85a7058df433146f367d6091b8921c6eef59a98",
-  "source_date_epoch": 1798063444,
+  "image": "us-central1-docker.pkg.dev/pilotcloud-3f1db/pilot-sealed/pilot-key-service:v0.1.11@sha256:bd6e6ae9c38e1cdc37264fb814535b3a2f56e7e8a76cc2a102e988bfb97148f3",
+  "image_digest": "sha256:bd6e6ae9c38e1cdc37264fb814535b3a2f56e7e8a76cc2a102e988bfb97148f3",
+  "source_date_epoch": 1798078522,
   "release_file": {
     "path": "releases.jsonl",
     "approvers": "approvers.json",
